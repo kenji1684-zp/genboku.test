@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>フェンス積算シミュレーション（サンプル）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>フェンス積算シミュレーション（サンプル）</h1>
+    <p class="lead">このページはタカショー風の積算シミュレーションのサンプル実装です。実際の仕様や価格は含みません。</p>
+
+    <div class="grid">
+      <!-- 左：入力フォーム -->
+      <div>
+        <div class="card">
+          <label for="fenceType">フェンス種類</label>
+          <select id="fenceType">
+            <option value="panel">横パネル貼り（Panel）</option>
+            <option value="vertical">縦格子（Vertical）</option>
+            <option value="lattice">格子（Lattice）</option>
+          </select>
+
+          <div class="row">
+            <div class="field">
+              <label for="totalLength">合計長さ（m）</label>
+              <input id="totalLength" type="number" min="0" step="0.01" value="6">
+            </div>
+            <div class="field">
+              <label for="height">高さ（m）</label>
+              <input id="height" type="number" min="0.6" step="0.01" value="1.0">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="spanWidth">スパン幅（m）</label>
+              <input id="spanWidth" type="number" min="0.5" step="0.01" value="2.0">
+            </div>
+            <div class="field">
+              <label for="postInterval">ポール間隔（m）</label>
+              <input id="postInterval" type="number" min="0.5" step="0.01" value="2.0">
+            </div>
+          </div>
+
+          <label>オプション</label>
+          <div class="field">
+            <label><input id="withGate" type="checkbox"> 片開き門扉（Gate）</label>
+          </div>
+          <div class="field">
+            <label><input id="cutting" type="checkbox"> カット加工（1本あたり ¥500）</label>
+          </div>
+
+          <label>カラー</label>
+          <div class="color-palette" id="colorPalette">
+            <div class="color-swatch" data-color="#2b2b2b" title="ブラック" style="background:#2b2b2b">BL</div>
+            <div class="color-swatch" data-color="#8b5a2b" title="セピアブラウン" style="background:#8b5a2b">SB</div>
+            <div class="color-swatch" data-color="#c0c0c0" title="シルバー" style="background:#c0c0c0;color:#222">SV</div>
+            <div class="color-swatch" data-color="#4b7b3a" title="グリーン" style="background:#4b7b3a">GR</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <label for="note">備考（任意）</label>
+            <input id="note" placeholder="現場メモなど" />
+          </div>
+
+          <div class="buttons no-print">
+            <button id="calcBtn">見積もりを計算</button>
+            <button id="resetBtn" class="secondary">リセット</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h2 style="margin:0 0 8px;font-size:1rem">プレビュー</h2>
+          <div id="preview" class="preview">フェンスプレビュー</div>
+        </div>
+      </div>
+
+      <!-- 右：結果表示 -->
+      <div>
+        <div class="result card" id="resultCard">
+          <h2 style="margin:0 0 12px;font-size:1.05rem">積算結果</h2>
+          <div class="line"><div>選択フェンス</div><div id="r_type">-</div></div>
+          <div class="line"><div>合計長さ</div><div id="r_length">- m</div></div>
+          <div class="line"><div>高さ</div><div id="r_height">- m</div></div>
+          <div class="line"><div>必要スパン数</div><div id="r_panels">- 枚</div></div>
+          <div class="line"><div>ポール本数（概算）</div><div id="r_posts">- 本</div></div>
+          <div class="line"><div>部材合計金額</div><div id="r_subtotal">- 円</div></div>
+          <div class="line"><div>オプション合計</div><div id="r_options">- 円</div></div>
+          <div class="line total"><div>合計（税抜）</div><div id="r_total">- 円</div></div>
+
+          <div style="margin-top:12px;display:flex;gap:8px" class="no-print">
+            <button id="downloadCsv">CSV出力</button>
+            <button id="printBtn">印刷 / PDF</button>
+          </div>
+
+          <div style="margin-top:8px;color:#666;font-size:12px">注：このサンプルは概算見積もりを行うためのデモです。実運用ではメーカーの正確な単価テーブルとロジックで置き換えてください。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

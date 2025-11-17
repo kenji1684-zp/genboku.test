@@ -1,0 +1,385 @@
+/* ------------------------------
+   フェンス積算シミュレーション CSS
+   index.html と app.js に対応したスタイル
+-------------------------------- */
+
+/* 基本レイアウト */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Yu Gothic", "Hiragino Sans", sans-serif;
+  background: #f6f6f6;
+  color: #333;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.lead {
+  margin-bottom: 24px;
+  color: #666;
+  font-size: 0.93rem;
+}
+
+/* グリッド */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media(max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* カードスタイル */
+.card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+/* 入力系 */
+label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: block;
+  margin-top: 12px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.field {
+  flex: 1;
+}
+
+/* カラーパレット */
+.color-palette {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.color-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fff;
+  font-size: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  border: 2px solid transparent;
+  transition: 0.2s;
+}
+
+.color-swatch.active {
+  border-color: #0078ff;
+  transform: scale(1.05);
+}
+
+/* プレビュー */
+.preview {
+  height: 120px;
+  background: #e0e0e0;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+/* ボタン */
+button {
+  padding: 10px 14px;
+  background: #0078ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button.secondary {
+  background: #888;
+}
+
+.buttons {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+/* 結果ブロック */
+.result h2 {
+  margin-bottom: 4px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #e3e3e3;
+  padding: 8px 0;
+  font-size: 0.93rem;
+}
+
+.total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #d9534f;
+}
+
+/* 印刷時 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+/* -----------------------------------------
+   フェンス積算シミュレーション app.js
+   index.html / style.css と連携
+------------------------------------------*/
+
+// ------------------------------
+// 単価テーブル（サンプル）
+// ------------------------------
+const PRICE_TABLE = {
+  panel: 12000,     // 横パネル（1スパン）
+  vertical: 14000,  // 縦格子（1スパン）
+  lattice: 16000,   // 格子（1スパン）
+  post: 3500,       // ポール（1本）
+  gate: 38000,      // 片開き門扉
+  cutting: 500      // カット加工（1本）
+};
+
+// 選択カラー保持
+let selectedColor = null;
+
+// ------------------------------
+// カラースウォッチ選択
+// ------------------------------
+const swatches = document.querySelectorAll('.color-swatch');
+swatches.forEach(s => {
+  s.addEventListener('click', () => {
+    swatches.forEach(x => x.classList.remove('active'));
+    s.classList.add('active');
+    selectedColor = s.dataset.color;
+
+    // プレビュー色反映
+    const preview = document.getElementById('preview');
+    preview.style.background = selectedColor;
+    preview.style.color = '#fff';
+    preview.textContent = 'フェンスプレビュー（カラー適用）';
+  });
+});
+
+// ------------------------------
+// 見積もり計算
+// ------------------------------
+function calculate() {
+  const type = document.getElementById('fenceType').value;
+  const totalLength = parseFloat(document.getElementById('totalLength').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const spanWidth = parseFloat(document.getElementById('spanWidth').value);
+  const postInterval = parseFloat(document.getElementById('postInterval').value);
+
+  const withGate = document.getElementById('withGate').checked;
+  const cutting = document.getElementById('cutting').checked;
+
+  // スパン数計算（切り上げ）
+  const spanCount = Math.ceil(totalLength / spanWidth);
+
+  // ポール本数（両端含む＋間隔）
+  const postCount = Math.ceil(totalLength / postInterval) + 1;
+
+  // 部材金額
+  const panelPrice = PRICE_TABLE[type] * spanCount;
+  const postPrice = PRICE_TABLE.post * postCount;
+  const gatePrice = withGate ? PRICE_TABLE.gate : 0;
+  const cutPrice = cutting ? PRICE_TABLE.cutting * postCount : 0;
+
+  const subtotal = panelPrice + postPrice;
+  const options = gatePrice + cutPrice;
+  const total = subtotal + options;
+
+  // 結果表示
+  document.getElementById('r_type').textContent = type;
+  document.getElementById('r_length').textContent = totalLength + ' m';
+  document.getElementById('r_height').textContent = height + ' m';
+  document.getElementById('r_panels').textContent = spanCount + ' 枚';
+  document.getElementById('r_posts').textContent = postCount + ' 本';
+  document.getElementById('r_subtotal').textContent = panelPrice.toLocaleString() + ' 円';
+  document.getElementById('r_options').textContent = options.toLocaleString() + ' 円';
+  document.getElementById('r_total').textContent = total.toLocaleString() + ' 円';
+
+  return {
+    type,
+    totalLength,
+    height,
+    spanCount,
+    postCount,
+    subtotal,
+    options,
+    total
+  };
+}
+
+// ------------------------------
+// CSV出力
+// ------------------------------
+function downloadCSV(data) {
+  const rows = [
+    ['項目', '値'],
+    ['フェンス種類', data.type],
+    ['合計長さ', data.totalLength + 'm'],
+    ['高さ', data.height + 'm'],
+    ['パネル枚数', data.spanCount],
+    ['ポール本数', data.postCount],
+    ['部材金額', data.subtotal],
+    ['オプション金額', data.options],
+    ['合計金額', data.total]
+  ];
+
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fence_estimate.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ------------------------------
+// イベント登録
+// ------------------------------
+document.getElementById('calcBtn').addEventListener('click', () => {
+  calculate();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('fenceType').value = 'panel';
+  document.getElementById('totalLength').value = 6;
+  document.getElementById('height').value = 1.0;
+  document.getElementById('spanWidth').value = 2.0;
+  document.getElementById('postInterval').value = 2.0;
+  document.getElementById('withGate').checked = false;
+  document.getElementById('cutting').checked = false;
+  document.getElementById('note').value = '';
+
+  swatches.forEach(x => x.classList.remove('active'));
+  selectedColor = null;
+
+  const preview = document.getElementById('preview');
+  preview.style.background = '#e0e0e0';
+  preview.style.color = '#333';
+  preview.textContent = 'フェンスプレビュー';
+
+  document.getElementById('resultCard').querySelectorAll('div[id]').forEach(el => {
+    el.textContent = '-';
+  });
+});
+
+document.getElementById('downloadCsv').addEventListener('click', () => {
+  const data = calculate();
+  downloadCSV(data);
+});
+
+document.getElementById('printBtn').addEventListener('click', () => {
+  window.print();
+});
+
+
+/* ------------------------------
+   スマホ用レイアウト調整
+   画面幅が 600px 以下のとき
+-------------------------------- */
+@media (max-width: 600px) {
+  .container {
+    padding: 12px;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  .lead {
+    font-size: 0.85rem;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.85rem;
+  }
+
+  input,
+  select {
+    font-size: 0.95rem;
+    padding: 9px;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+
+  .preview {
+    height: 100px;
+    font-size: 0.85rem;
+  }
+
+  .line {
+    font-size: 0.85rem;
+  }
+}
